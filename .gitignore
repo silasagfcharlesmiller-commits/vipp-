@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+/media
+/staticfiles
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Configurações sensíveis
+config.json
+config_ftp.json
+config_sistema.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup
+*.bak
+*.swp
+*~
+
+# Scripts específicos do Windows
+*.vbs
+*.bat
+LIGAR_SISTEMA.bat
+PARAR_SISTEMA.bat
+iniciar_servidor_django.vbs
+
+# Arquivos locais
+logistica_vfinal.db

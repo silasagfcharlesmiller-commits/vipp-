@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Hub de Expedição Unificado</title>
+    <style>
+        :root{
+            --bg:#0f1720; --card:#17181b; --muted:#8d8d99; --accent:#00b37e; --danger:#f75a5a; --warm:#ffb86c; --primary:#6c63ff;
+        }
+        *{box-sizing:border-box}
+        body { font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', Arial; background-color: var(--bg); color: #e6eef6; margin: 0; padding: 18px; }
+        .container { max-width: 1900px; margin: 0 auto; }
+        .header { border-bottom: 2px solid rgba(0,0,0,0.12); padding-bottom: 12px; margin-bottom: 18px; display:flex; gap:12px; align-items:center; justify-content:space-between; }
+        h1 { margin: 0; color: #fff; font-size: 1.25rem; display:flex; gap:10px; align-items:center; }
+        .subtitle { color: var(--muted); font-size: 0.92rem; }
+
+        .bip-container { background-color: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 16px; display: flex; gap: 12px; align-items: center; flex-wrap:wrap; }
+        .bip-input { flex: 1 1 280px; padding: 12px; background-color: #0b0c0e; border: 1px solid #232428; border-radius: 10px; color: #fff; font-size: 1.05rem; box-sizing: border-box; }
+        .bip-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 4px 18px rgba(0,179,126,0.08); }
+        .seletor-global { background-color: #0b0c0e; color: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 10px 12px; font-size: 0.98rem; font-weight:700; }
+
+        .table-wrapper { width:100%; overflow-x:auto; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; background-color: #0b0c0e; font-size: 0.95rem; min-width: 1200px; table-layout: auto; }
+        th, td { padding: 10px 12px; text-align: left; vertical-align: middle; white-space: normal; word-break: break-word; }
+        th { background-color: rgba(255,255,255,0.03); color: var(--accent); font-weight:700; position: sticky; top:0; z-index:2; }
+        tr { border-bottom: 1px solid rgba(255,255,255,0.03); transition: transform .12s ease, background-color .16s ease; }
+
+        .linha-correta { background: linear-gradient(90deg, rgba(0,179,126,0.15), transparent); border-left: 8px solid var(--accent); box-shadow: inset -4px 0 0 rgba(0,179,126,0.3); }
+        .linha-divergente { background: linear-gradient(90deg, rgba(247,90,90,0.35), rgba(247,90,90,0.15)); border-left: 8px solid var(--danger); box-shadow: inset -4px 0 0 rgba(247,90,90,0.5); font-weight: 600; }
+        .linha-validando { background: linear-gradient(90deg, rgba(255,184,108,0.15), transparent); border-left: 8px solid var(--warm); box-shadow: inset -4px 0 0 rgba(255,184,108,0.3); }
+
+        /* Tema claro */
+        body.tema-claro {
+            --bg: #ffffff;
+            --card: #f5f5f5;
+            --muted: #555555;
+            --accent: #00a870;
+            --danger: #d00515;
+            --warm: #e88c00;
+            --primary: #4a3fff;
+        }
+        body.tema-claro { background-color: #ffffff; color: #1a1a1a; }
+        body.tema-claro .header { border-bottom-color: rgba(0,0,0,0.15); }
+        body.tema-claro h1 { color: #000000; }
+        body.tema-claro .bip-container { background-color: #f0f0f0; }
+        body.tema-claro .bip-input { background-color: #ffffff; border: 1px solid rgba(0,0,0,0.15); color: #000000; }
+        body.tema-claro .bip-input:focus { border-color: var(--accent); box-shadow: 0 4px 18px rgba(0,168,112,0.25); }
+        body.tema-claro .seletor-global { background-color: #ffffff; color: #000000; border-color: var(--accent); }
+        body.tema-claro table { background-color: #ffffff; }
+        body.tema-claro th, body.tema-claro td { color: #1a1a1a; }
+        body.tema-claro th { background-color: #e8e8e8; color: var(--accent); }
+        body.tema-claro tr { border-bottom: 1px solid rgba(0,0,0,0.1); }
+        body.tema-claro .linha-correta { background: linear-gradient(90deg, rgba(0,168,112,0.1), transparent); border-left-color: var(--accent); box-shadow: inset -4px 0 0 rgba(0,168,112,0.2); }
+        body.tema-claro .linha-divergente { background: linear-gradient(90deg, rgba(208,5,21,0.2), rgba(208,5,21,0.08)); border-left-color: var(--danger); box-shadow: inset -4px 0 0 rgba(208,5,21,0.3); }
+        body.tema-claro .linha-validando { background: linear-gradient(90deg, rgba(232,140,0,0.1), transparent); border-left-color: var(--warm); box-shadow: inset -4px 0 0 rgba(232,140,0,0.2); }
+        body.tema-claro .celula-editavel { background-color: #ffffff; border: 1px solid rgba(0,0,0,0.15); color: #1a1a1a; }
+        body.tema-claro .seletor-linha { background-color: #ffffff; color: #000000; border: 1px solid rgba(0,0,0,0.15); }
+        body.tema-claro .seletor-linha:focus { background: #f5f5f5; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        body.tema-claro .modal { background: #ffffff; color: #1a1a1a; }
+        body.tema-claro .modal h3 { color: var(--accent); }
+        body.tema-claro .modal-input { background: #ffffff; color: #000000; border: 1px solid rgba(0,0,0,0.15); }
+        body.tema-claro .modal-overlay { background: rgba(0,0,0,0.5); }
+        body.tema-claro .modal-button.close { background: linear-gradient(180deg,var(--danger),#c80413); color:#fff; }
+        body.tema-claro .config-card { background: linear-gradient(180deg, #f9f9f9, #ffffff); }
+        body.tema-claro .config-input { background: #ffffff; color: #000000; border: 1px solid rgba(0,0,0,0.12); }
+        body.tema-claro .service-card { background: linear-gradient(180deg, rgba(0,0,0,0.03), #ffffff); border: 1px solid rgba(0,0,0,0.12); }
+        body.tema-claro .service-fields input { background: #ffffff; color: #000000; border: 1px solid rgba(0,0,0,0.12); }
+        body.tema-claro .service-name { color: var(--accent); }
+        body.tema-claro .subtitle { color: #555555; }
+        body.tema-claro code { background: #f0f0f0; color: #000000; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.1); }
+        body.tema-claro .input-qtd { background: #ffffff; border: 1px solid rgba(0,0,0,0.12); color: #000000; }
+        body.tema-claro .copy-btn { color: #000000; border: 1px solid rgba(0,0,0,0.1); }
+        body.tema-claro .copy-btn:hover { color: var(--accent); border-color: rgba(0,168,112,0.5); }
+        body.tema-claro .help-small { color: #555555; }
+        body.tema-claro .btn-salvar { background: linear-gradient(180deg,#00a870,#008a58); color: #fff; }
+        body.tema-claro .btn-gerar { background: linear-gradient(180deg,var(--accent),#008a58); color:#fff; }
+        body.tema-claro .btn-clone { background: linear-gradient(180deg,var(--warm),#d97d00); color:#000; }
+        body.tema-claro .btn-search { background: linear-gradient(180deg,var(--primary),#3d2ff0); color:#fff; }
+        body.tema-claro .btn-remove { background: linear-gradient(180deg,var(--danger),#b50410); color:#fff; }
+        body.tema-claro .address-result { background: linear-gradient(135deg, rgba(0,168,112,0.1), rgba(0,168,112,0.03)); border: 1px solid rgba(0,168,112,0.3); color: #000000; }
+        body.tema-claro .address-result:hover { background: linear-gradient(135deg, rgba(0,168,112,0.2), rgba(0,168,112,0.1)); border-color: rgba(0,168,112,0.6); }
+
+        .celula-editavel { background-color: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.03); padding: 6px 8px; border-radius: 8px; color: #fff; width:100%; max-width:100%; min-width: 120px; }
+        .seletor-linha { background-color: rgba(255,255,255,0.02); color: #fff; border: 1px solid rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 8px; width:100%; font-weight:700; min-width:140px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; z-index:30; }
+        .seletor-linha:focus { z-index:9999; background:#071018; box-shadow:0 8px 20px rgba(0,0,0,0.6); }
+        td { overflow: visible; }
+
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border: none; cursor: pointer; border-radius: 10px; padding: 8px 12px; font-weight:700; transition: transform .06s, box-shadow .08s; font-size:0.95rem; line-height:1; height:36px; white-space:nowrap; box-sizing:border-box; }
+        .btn:active{ transform: translateY(1px) }
+        .btn-gerar { background: linear-gradient(180deg,var(--accent),#009a63); color:#fff; box-shadow: 0 6px 18px rgba(0,179,126,0.08); }
+        .btn-gerar[disabled]{ opacity:0.6; cursor:not-allowed }
+        .btn-clone { background: linear-gradient(180deg,var(--warm),#ff9d3b); color:#111; }
+        .btn-search { background: linear-gradient(180deg,var(--primary),#5b4cff); color:#fff; }
+        .btn-remove { background: linear-gradient(180deg,var(--danger),#e04a4a); color:#fff; }
+        .input-qtd { width:64px; min-width:56px; height:36px; background: transparent; border:1px solid rgba(255,255,255,0.03); color:#fff; text-align:center; border-radius:8px; padding:6px 8px; box-sizing:border-box; }
+
+        .status-icon { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--danger); color:#fff; font-weight:700; }
+        .status-icon.hidden{ visibility:hidden }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 999; }
+        .modal { background: #0b0c0e; border-radius: 12px; width: min(96%, 820px); padding: 18px; color: #e6eef6; }
+        .modal h3{ color: var(--accent); margin-top:0 }
+        .modal-row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px }
+        .modal-input{ width:100%; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:#07080a; color:#fff }
+        .modal-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:12px }
+        .modal-button{ padding:10px 14px; border-radius:8px; font-weight:700; border:none }
+        .modal-button.close{ background: linear-gradient(180deg,var(--danger),#d04242); color:#fff }
+
+        /* Estilo para resultados de endereço */
+        .address-result {
+            background: linear-gradient(135deg, rgba(0,179,126,0.15), rgba(0,179,126,0.05));
+            border: 1px solid rgba(0,179,126,0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .address-result:hover {
+            background: linear-gradient(135deg, rgba(0,179,126,0.25), rgba(0,179,126,0.15));
+            border-color: rgba(0,179,126,0.6);
+            transform: translateX(4px);
+        }
+        body.tema-claro .address-result {
+            background: linear-gradient(135deg, rgba(0,179,126,0.1), rgba(0,179,126,0.03));
+            border-color: rgba(0,179,126,0.4);
+            color: #1a1a1a;
+        }
+        body.tema-claro .address-result:hover {
+            background: linear-gradient(135deg, rgba(0,179,126,0.2), rgba(0,179,126,0.1));
+            border-color: rgba(0,179,126,0.7);
+        }
+
+        .config-card{ background:linear-gradient(180deg,#0b0c0e,#0a0a0b); padding:14px; border-radius:12px }
+        .config-row{ display:grid; grid-template-columns: repeat(3,minmax(180px,1fr)); gap:10px }
+        .config-input{ padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:#07080a; color:#fff }
+        /* Service cards */
+        .service-card{ background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid rgba(255,255,255,0.03); border-radius:10px; padding:10px; display:flex; gap:10px; align-items:center; justify-content:space-between }
+        .service-left{ display:flex; gap:10px; align-items:center; min-width:0 }
+        .service-name{ font-weight:800; color:var(--accent); min-width:120px }
+        .service-fields{ display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+        .service-fields input{ padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:#07080a; color:#fff }
+        .copy-btn{ background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); padding:8px 10px; border-radius:8px; cursor:pointer }
+        .copy-btn:hover{ color:var(--accent); border-color:rgba(0,179,126,0.35) }
+        .test-btn{ background: linear-gradient(180deg,var(--primary),#5b4cff); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer }
+
+        /* Responsivo: suporta telas pequenas sem perder lógica */
+        @media (max-width: 900px){
+            .bip-container{ padding:12px }
+            th,td{ padding:8px }
+            .celula-editavel{ font-size:0.95rem }
+            .input-qtd{ width:48px }
+        }
+        @media (max-width: 700px){
+            .header{ flex-direction:column; align-items:flex-start; gap:8px }
+            .bip-container{ flex-direction:column; align-items:stretch }
+            .seletor-global{ width:100% }
+            table{ min-width:800px }
+            .modal-row{ grid-template-columns:1fr }
+            .config-row{ grid-template-columns:1fr }
+        }
+
+        .help-small{ color:var(--muted); font-size:0.9rem }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>🛡️ Painel de Triagem e Expedição Unificada</h1>
+            <div style="color: #8d8d99; margin-top: 5px;">📂 Destino dos XMLs: <code>{{ config.pasta_rede }}</code></div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn-salvar" id="btn_toggle_tema" onclick="alternarTema()" title="Alternar entre tema escuro e claro">🌙 Tema Escuro</button>
+            <button class="btn-salvar" id="btn_toggle_config" onclick="toggleConfigPanel()">⚙️ Configurações</button>
+        </div>
+    </div>
+
+    <div class="bip-container">
+        <div style="flex: 1;">
+            <label style="display:block; margin-bottom:10px; font-weight:bold; color:#00b37e;">BIPE A DANFE:</label>
+            <input type="text" id="input_bip" class="bip-input" placeholder="Aguardando leitor..." autofocus autocomplete="off">
+        </div>
+        <div>
+            <label style="display:block; margin-bottom:10px; font-weight:bold; color:#ffb86c;">🚚 SERVIÇO PADRÃO DO TURNO:</label>
+            <select id="servico_global" class="seletor-global">
+                <option value="Sedex Comum" selected>Sedex Comum</option>
+                <option value="PAC">PAC</option>
+                <option value="Sedex 12/10">Sedex 12/10</option>
+            </select>
+        </div>
+        <div>
+            <button class="btn btn-gerar" onclick="enviarTodosOsValidos()" title="Enviar todos os registros válidos (em verde) de uma vez" style="padding: 12px 18px; font-size: 1rem; height: auto;">📤 Enviar Todos Válidos</button>
+        </div>
+    </div>
+
+    <div class="config-card config-oculto" id="config_section" style="display: none;">
+        <h2>⚙️ Configurações de Credenciais e XML</h2>
+        <div class="config-row" style="grid-template-columns: 1fr 1fr; align-items:center;">
+            <div>
+                <label for="ftp_host">Host FTP</label>
+                <input id="ftp_host" class="config-input" type="text" placeholder="Host FTP" value="{{ config.ftp_host }}">
+            </div>
+            <div>
+                <label for="pasta_rede">Pasta de destino do XML</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <input id="pasta_rede" class="config-input" type="text" placeholder="Caminho da pasta onde salva os XMLs" value="{{ config.pasta_rede }}">
+                    <button class="copy-btn" onclick="copiarCaminho()" title="Copiar caminho">📋 Copiar</button>
+                </div>
+                <div style="margin-top:8px;color:var(--muted)">Destino atual: <code id="path_display">{{ config.pasta_rede }}</code></div>
+            </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="service-card">
+                <div class="service-left">
+                    <div class="service-name">PAC</div>
+                    <div class="service-fields">
+                        <input id="ftp_pac_user" placeholder="Usuário" value="" />
+                        <input id="ftp_pac_pass" type="password" placeholder="Senha" value="" />
+                    </div>
+                </div>
+                <div>
+                    <button class="test-btn" onclick="alert('Teste de conexão PAC não implementado')">Testar</button>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-left">
+                    <div class="service-name">Sedex Comum</div>
+                    <div class="service-fields">
+                        <input id="ftp_sedex_user" placeholder="Usuário" value="" />
+                        <input id="ftp_sedex_pass" type="password" placeholder="Senha" value="" />
+                    </div>
+                </div>
+                <div>
+                    <button class="test-btn" onclick="alert('Teste de conexão Sedex Comum não implementado')">Testar</button>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-left">
+                    <div class="service-name">Sedex 12/10</div>
+                    <div class="service-fields">
+                        <input id="ftp_1210_user" placeholder="Usuário" value="" />
+                        <input id="ftp_1210_pass" type="password" placeholder="Senha" value="" />
+                    </div>
+                </div>
+                <div>
+                    <button class="test-btn" onclick="alert('Teste de conexão Sedex 12/10 não implementado')">Testar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="config-actions" style="margin-top:12px;">
+            <button class="btn-salvar" onclick="salvarConfiguracoes()">Salvar configurações</button>
+        </div>
+        <div id="config_feedback" class="config-feedback">Edite o host, as credenciais e o caminho do XML, depois salve.</div>
+    </div>
+
+    <h2>📋 Monitor de Operações Logísticas</h2>
+    <div style="display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; background: rgba(0,179,126,0.15); padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--accent);">
+            <span style="font-size: 1.3rem;">✅</span>
+            <span><strong>Válido (Verde)</strong> — Pronto para enviar</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; background: rgba(255,184,108,0.15); padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--warm);">
+            <span style="font-size: 1.3rem;">⏳</span>
+            <span><strong>Validando (Laranja)</strong> — Aguarde validação</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; background: rgba(247,90,90,0.15); padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--danger);">
+            <span style="font-size: 1.3rem;">❌</span>
+            <span><strong>Divergência (Vermelho)</strong> — Ajuste antes de enviar</span>
+        </div>
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 10%;">NF</th>
+                    <th style="width: 10%;">Valor</th>
+                    <th style="width: 20%;">Cliente</th>
+                    <th style="width: 10%;">CEP</th>
+                    <th style="width: 20%;">Rua</th>
+                    <th style="width: 6%;">Nº</th>
+                    <th style="width: 10%;">Bairro</th>
+                    <th style="width: 8%;">Compl.</th>
+                    <th style="width: 9%;">Cidade/UF</th>
+                    <th style="width: 8%;">Serviço</th>
+                    <th style="width: 20%;">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabela_notas">
+                <tr>
+                    <td colspan="11" style="text-align: center; color: #8d8d99;">Nenhuma nota processada neste turno.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const CONFIG_INICIAL = {{ config_json|safe }};
+    const inputBip = document.getElementById('input_bip');
+    const servicoGlobal = document.getElementById('servico_global');
+    let LOCAL_NOTAS = []; 
+    const NOTAS_REMOVIDAS = [];
+
+    // 🌙 Gerenciamento de Tema
+    function inicializarTema() {
+        const temaSalvo = localStorage.getItem('tema_expedicao');
+        const temaPadrao = temaSalvo || 'escuro';
+        
+        if (temaPadrao === 'claro') {
+            document.body.classList.add('tema-claro');
+            document.getElementById('btn_toggle_tema').innerText = '☀️ Tema Claro';
+        } else {
+            document.body.classList.remove('tema-claro');
+            document.getElementById('btn_toggle_tema').innerText = '🌙 Tema Escuro';
+        }
+    }
+
+    function alternarTema() {
+        const botao = document.getElementById('btn_toggle_tema');
+        const ehClaro = document.body.classList.contains('tema-claro');
+        
+        if (ehClaro) {
+            document.body.classList.remove('tema-claro');
+            localStorage.setItem('tema_expedicao', 'escuro');
+            botao.innerText = '🌙 Tema Escuro';
+        } else {
+            document.body.classList.add('tema-claro');
+            localStorage.setItem('tema_expedicao', 'claro');
+            botao.innerText = '☀️ Tema Claro';
+        }
+    }
+
+    // Inicializa o tema ao carregar
+    inicializarTema();
+
+    inputBip.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault(); 
+            const txtChave = this.value.trim();
+            
+            if (txtChave.length === 44) {
+                const numNfBruto = txtChave.substring(25, 34);
+                const numeroNfExtraido = parseInt(numNfBruto, 10).toString();
+                
+                // Pega o serviço que estiver selecionado no cabeçalho global
+                const servicoSelecionado = servicoGlobal.value;
+
+                let idProvisorio = txtChave + "_orig";
+                let jaExiste = LOCAL_NOTAS.find(n => n.id_linha === idProvisorio);
+                
+                if (!jaExiste) {
+                    let notaProvisoria = {
+                        "id_linha": idProvisorio,
+                        "chave": txtChave,
+                        "numero_nf": numeroNfExtraido, 
+                        "valor_total": "Carregando...",
+                        "cliente": "Baixando XML...",
+                        "cep": "",
+                        "rua": "",
+                        "numero": "",
+                        "bairro": "",
+                        "complemento": "",
+                        "xml_rua": "",
+                        "xml_bairro": "",
+                        "xml_complemento": "",
+                        "cidade": "Aguardando",
+                        "uf": "Robô",
+                        "servico": servicoSelecionado, // Aplica o padrão global do momento
+                        "status": "VALIDANDO"
+                    };
+                    LOCAL_NOTAS.unshift(notaProvisoria);
+                    renderizarTabela();
+                }
+
+                fetch('/bipar-chave-danfe/?chave=' + txtChave)
+                    .then(r => r.json())
+                    .catch(err => console.log("Erro na rota do bipe:", err));
+            } else if (txtChave.length > 0) {
+                alert("Aviso: Uma chave DANFE precisa de exatamente 44 dígitos.");
+            }
+            this.value = ''; 
+            this.focus();    
+        }
+    });
+
+    document.addEventListener('click', function() {
+        if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+            inputBip.focus();
+        }
+    });
+
+    function atualizarPainel() {
+        fetch('/atualizar-status-fila/')
+            .then(r => r.json())
+            .then(dados => {
+                if (!dados.notas || dados.notas.length === 0) return;
+                
+                let houveMudanca = false;
+                const padraoAtual = servicoGlobal.value;
+                
+                // Sincroniza notas do servidor com LOCAL_NOTAS, evitando duplicatas
+                dados.notas.forEach(srvNota => {
+                    // Ignora notas removidas
+                    if (NOTAS_REMOVIDAS.includes(srvNota.chave)) {
+                        return;
+                    }
+                    
+                    let idxExistente = LOCAL_NOTAS.findIndex(n => n.id_linha === srvNota.id_linha);
+                    
+                    if (idxExistente !== -1) {
+                        // Atualiza apenas se a nota ainda está em estado "Baixando"
+                        let notaLocal = LOCAL_NOTAS[idxExistente];
+                        if (notaLocal.cliente === "Baixando XML..." || notaLocal.status === "VALIDANDO") {
+                            srvNota.servico = notaLocal.servico || padraoAtual;
+                            srvNota.rua = srvNota.rua || removerTipoLogradouro(srvNota.xml_rua || "");
+                            srvNota.bairro = srvNota.bairro || srvNota.xml_bairro || "";
+                            srvNota.complemento = srvNota.complemento || srvNota.xml_complemento || "";
+                            Object.assign(LOCAL_NOTAS[idxExistente], srvNota);
+                            houveMudanca = true;
+                            // Só revalida se não foi validada ainda
+                            if (!srvNota.status || srvNota.status === "VALIDANDO") {
+                                validarCepLinha(srvNota.id_linha, srvNota.cep, false);
+                            }
+                        }
+                    }
+                });
+                
+                if (houveMudanca) renderizarTabela();
+            }).catch(e => console.log("Erro ao buscar dados da fila:", e));
+    }
+
+    function renderizarTabela() {
+        const tbody = document.getElementById('tabela_notas');
+        if (LOCAL_NOTAS.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #8d8d99;">Nenhuma nota processada neste turno.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        LOCAL_NOTAS.forEach(nota => {
+            let cls = 'linha-validando';
+            let iconeStatus = '⏳';
+            if (nota.status === 'CORRETO') {
+                cls = 'linha-correta';
+                iconeStatus = '✅';
+            }
+            if (nota.status === 'DIVERGENTE') {
+                cls = 'linha-divergente';
+                iconeStatus = '❌';
+            }
+
+            // Monta as opções do seletor interno da linha deixando o correto ativo
+            const optPac = nota.servico === "PAC" ? "selected" : "";
+            const optSedex = nota.servico === "Sedex Comum" ? "selected" : "";
+            const optSedex10 = nota.servico === "Sedex 12/10" ? "selected" : "";
+            const disabled = nota.status === 'DIVERGENTE' ? 'disabled' : '';
+            let tooltip = '';
+            if (nota.status === 'DIVERGENTE') {
+                const obsRua = nota.observacao_rua ? `Observação: ${nota.observacao_rua}` : '';
+                const apiRua = nota.api_rua ? `CEP/API: ${nota.api_rua}` : '';
+                const xmlRua = nota.xml_rua ? `XML: ${nota.xml_rua}` : '';
+                const msgs = [obsRua, apiRua, xmlRua].filter(Boolean);
+                if (msgs.length) {
+                    tooltip = ` title="${msgs.join(' | ')}"`;
+                } else {
+                    tooltip = ` title="Endereço divergente"`;
+                }
+            } else if (nota.cep_unico) {
+                tooltip = ` title="CEP único — usando dados do XML (logradouro/bairro preenchidos pela NF)"`;
+            }
+
+            html += `<tr class="${cls}" id="row_${nota.id_linha}" onclick="mostrarDivergencia('${nota.id_linha}', event)"${tooltip}>` +
+                    `<td><b>${iconeStatus} ${nota.numero_nf}</b></td>` +
+                    `<td style="color: #ffb86c;" id="vtotal_${nota.id_linha}"><b>${nota.valor_total}</b></td>` +
+                    `<td><input type="text" id="cli_${nota.id_linha}" class="celula-editavel" value="${nota.cliente}" title="${nota.cliente}" onchange="atualizarCampo('${nota.id_linha}', 'cliente', this.value)"></td>` +
+                    `<td><input type="text" id="cep_${nota.id_linha}" class="celula-editavel" style="font-weight:bold; color:#00b37e;" value="${nota.cep}" title="${nota.cep}" onchange="atualizarCepManual('${nota.id_linha}', this.value)"></td>` +
+                    `<td><input type="text" id="rua_${nota.id_linha}" class="celula-editavel" value="${nota.rua}" title="${nota.rua}" onchange="atualizarCampo('${nota.id_linha}', 'rua', this.value)"></td>` +
+                    `<td><input type="text" id="num_${nota.id_linha}" class="celula-editavel" value="${nota.numero}" title="${nota.numero}" onchange="atualizarCampo('${nota.id_linha}', 'numero', this.value)"></td>` +
+                            `<td><input type="text" id="bairro_${nota.id_linha}" class="celula-editavel" value="${nota.bairro}" title="${nota.bairro}" onchange="atualizarCampo('${nota.id_linha}', 'bairro', this.value)"></td>` +
+                    `<td><input type="text" id="comp_${nota.id_linha}" class="celula-editavel" value="${nota.complemento || ''}" title="${nota.complemento || ''}" onchange="atualizarCampo('${nota.id_linha}', 'complemento', this.value)"></td>` +
+                    `<td id="ciduf_${nota.id_linha}">${nota.cidade}/${nota.uf}</td>` +
+                            `<td>` +
+                                `<select class="seletor-linha" onchange="atualizarServicoLinha('${nota.id_linha}', this.value)">` +
+                                    `<option value="Sedex Comum" ${optSedex}>Sedex Comum</option>` +
+                                    `<option value="PAC" ${optPac}>PAC</option>` +
+                                    `<option value="Sedex 12/10" ${optSedex10}>Sedex 12/10</option>` +
+                                `</select>` +
+                            `</td>` +
+                            `<td>` +
+                                `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">` +
+                                    `<button class="btn btn-gerar" ${disabled} onclick="gerarEtiquetaVipp('${nota.id_linha}')" title="Gerar etiqueta para VIPP">📤 Gerar</button>` +
+                                    `<div style="display:flex;align-items:center;gap:6px">` +
+                                        `<input type="number" class="input-qtd" id="qtd_${nota.id_linha}" value="1" min="1" title="Quantidade de etiquetas">` +
+                                        `<button class="btn btn-clone" onclick="clonarLinha('${nota.id_linha}')" title="Clonar linha">🔁 Clonar</button>` +
+                                    `</div>` +
+                                    `<button class="btn btn-search" onclick="abrirBuscaEndereco('${nota.id_linha}')" title="Buscar endereço">🔍 Buscar</button>` +
+                                    `<button class="btn" style="background: rgba(255,255,255,0.08); color:#fff;" onclick="mostrarDetalhesLinha('${nota.id_linha}')" title="Ver detalhes completos">🔎 Ver</button>` +
+                                    `<button class="btn btn-remove" onclick="removerLinha('${nota.id_linha}')" title="Remover nota (persistente)">🗑️ Remover</button>` +
+                                `</div>` +
+                            `</td>` +
+                            `</tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function atualizarCampo(id, campo, valor) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (nota) {
+            nota[campo] = valor.toUpperCase();
+            
+            // Força a revalidação limpando o texto se mudar a rua manualmente
+            if (campo === 'rua') {
+                nota.rua_comparacao = simplificarTextoJS(nota.rua);
+                revalidarEnderecoLocal(nota);
+            }
+        }
+    }
+
+    function atualizarServicoLinha(id, servico) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (nota) nota.servico = servico;
+    }
+
+    function atualizarCepManual(id, novoCep) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (nota) {
+            let cepLimpo = novoCep.replace("-", "").trim();
+            nota.cep = cepLimpo;
+            alterarEstiloLinha(id, 'VALIDANDO');
+            validarCepLinha(id, cepLimpo, true);
+        }
+    }
+
+    // 💡 Mini-função auxiliar para blindar o texto direto no JavaScript (Equivalente ao Python)
+    // 💡 Mini-função auxiliar para blindar o texto direto no JavaScript (Equivalente ao Python)
+    function removerTipoLogradouro(rua) {
+        if (!rua) return "";
+        
+        rua = rua.toUpperCase().trim();
+        
+        // Lista de tipos de logradouro a remover
+        const tiposRua = [
+            'AVENIDA', 'AVENDA', 'AVEN', 'AVE', 'AV',
+            'RUA', 'R',
+            'TRAVESSA', 'TRAV', 'TRV',
+            'ALAMEDA', 'AL',
+            'PRAÇA', 'PÇA', 'PC',
+            'LARGO', 'LG',
+            'RODOVIA', 'ROD',
+            'ESTRADA', 'EST',
+            'VIA', 'VIADUTO',
+            'PASSAGEM', 'PAS',
+            'CAMINHO', 'CAM',
+            'BECO', 'BEC',
+            'VIELA',
+            'PÁTIO', 'PAT',
+            'ESCADA', 'ESC',
+            'CONDOMÍNIO', 'COND',
+            'ENTRADA', 'ENT',
+            'PRÉDIO', 'PRÉ',
+            'QUADRA', 'QUAD',
+            'LOTE', 'LOT'
+        ];
+
+        // Separa a rua em palavras
+        let palavras = rua.split(/\s+/);
+        
+        // Remove tipos de rua do início
+        while (palavras.length > 0 && tiposRua.includes(palavras[0])) {
+            palavras.shift();
+        }
+        
+        // Remove tipos de rua do fim
+        while (palavras.length > 0 && tiposRua.includes(palavras[palavras.length - 1])) {
+            palavras.pop();
+        }
+        
+        // Se ficou vazio, usa a rua original (contingência)
+        if (palavras.length === 0) {
+            return rua;
+        }
+        
+        return palavras.join(' ').trim();
+    }
+
+    function simplificarTextoJS(texto) {
+        if (!texto) return "";
+        
+        // 1. Converte para maiúsculo e remove acentos
+        let res = texto.toUpperCase().trim();
+        res = res.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        
+        // 2. Troca pontos, barras, traços por espaço
+        res = res.replace(/[.,\-/]/g, " ");
+        
+        // 3. Normaliza múltiplos espaços
+        res = res.replace(/\s+/g, " ").trim();
+        
+        // 4. Quebra em palavras e traduz abreviações
+        let palavras = res.split(" ");
+        const substituicoes = {
+            "VER": "VEREADOR","VEREAD": "VEREADOR",
+            "AV": "AVENIDA","AVE": "AVENIDA","AVEN": "AVENIDA","AVDA": "AVENIDA",
+            "AL": "ALAMEDA",
+            "DR": "DOUTOR","DRA": "DOUTORA",
+            "PROF": "PROFESSOR","PROF.": "PROFESSOR",
+            "ENG": "ENGENHEIRO",
+            "R": "RUA",
+            "TRAV": "TRAVESSA","TRV": "TRAVESSA","TV": "TRAVESSA",
+            "PÇA": "PRACA","PRACA": "PRACA",
+            "EST": "ESTRADA",
+            "ROD": "RODOVIA"
+        };
+        
+        let palavrasConvertidas = palavras.map(p => {
+            // Tenta correspondência exata primeiro
+            if (substituicoes[p]) return substituicoes[p];
+            // Se não achar exato, tenta correspondência parcial para abreviações
+            for (let abrev in substituicoes) {
+                if (p.startsWith(abrev) && p.length <= abrev.length + 1) {
+                    return substituicoes[abrev];
+                }
+            }
+            return p;
+        });
+        
+        // 5. Junta sem espaços e remove caracteres especiais restantes
+        return palavrasConvertidas.join("").replace(/[^A-Z0-9]/g, "");
+    }
+
+    function extrairNomeRuaParaComparacao(texto) {
+        if (!texto) return "";
+        let res = texto.toUpperCase().trim();
+        res = res.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        res = res.replace(/[.,\-/]/g, " ");
+        res = res.replace(/\b(RUA|AVENIDA|AVEN|AVE|AVDA|AV|TRAVESSA|TRAV|TRV|TV|ALAMEDA|AL|PRAÇA|PRACA|PCA|PÇA|RODOVIA|ROD|ESTRADA|EST|PASSARELA|LONGADOURO|LARGO|LG|VIA|VIADUTO)\b/gi, " ");
+        res = res.replace(/[^A-Z0-9]/g, " ");
+        res = res.replace(/\s+/g, " ").trim();
+        return res.replace(/\s+/g, "");
+    }
+
+    function validarCepLinha(id, cep, ehCorrecaoManual = false) {
+        if (!cep || cep.length !== 8) {
+            alterarEstiloLinha(id, 'DIVERGENTE');
+            return;
+        }
+        fetch(`/api-consultar-cep/?cep=${cep}`)
+            .then(r => r.json())
+            .then(res => {
+                let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+                if (!nota) return;
+                
+                if (res.sucesso) {
+                    nota.api_rua = res.rua;
+                    nota.api_bairro = res.bairro;
+                    nota.cidade = res.cidade;
+                    nota.uf = res.uf;
+
+                    // 🎯 Compara apenas o NOME da rua (sem complemento) para evitar falso bloqueio
+                    nota.rua_comparacao = extrairNomeRuaParaComparacao(nota.observacao_rua || nota.rua || nota.xml_rua || "");
+                    nota.api_rua_comparacao = extrairNomeRuaParaComparacao(res.rua || nota.api_rua || "");
+
+                    if (ehCorrecaoManual || !nota.rua || nota.rua === "") {
+                        nota.rua = removerTipoLogradouro(nota.xml_rua || res.rua || "");
+                        nota.bairro = nota.xml_bairro || res.bairro;
+                        nota.complemento = nota.complemento || nota.xml_complemento || "";
+                        let inputRua = document.getElementById(`rua_${id}`);
+                        let inputBairro = document.getElementById(`bairro_${id}`);
+                        let inputComp = document.getElementById(`comp_${id}`);
+                        if (inputRua) inputRua.value = nota.rua;
+                        if (inputBairro) inputBairro.value = nota.bairro;
+                        if (inputComp) inputComp.value = nota.complemento;
+                    }
+
+                    let tdCidUf = document.getElementById(`ciduf_${id}`);
+                    if (tdCidUf) tdCidUf.innerText = `${res.cidade}/${res.uf}`;
+
+                    revalidarEnderecoLocal(nota);
+                } else {
+                    alterarEstiloLinha(id, 'DIVERGENTE');
+                }
+            })
+            .catch(() => alterarEstiloLinha(id, 'DIVERGENTE'));
+    }
+
+    function revalidarEnderecoLocal(nota) {
+        // 🎯 VALIDAÇÃO INTELIGENTE: Compara endereços com tolerância a variações
+        if (nota.rua_comparacao && nota.api_rua_comparacao) {
+            let rXml = nota.rua_comparacao.toUpperCase();
+            let rApi = nota.api_rua_comparacao.toUpperCase();
+            
+            // Calcula similaridade usando método simples de correspondência
+            let similaridade = 0;
+            
+            // Se forem iguais
+            if (rXml === rApi) {
+                similaridade = 1.0;
+            } else if (rXml.includes(rApi) || rApi.includes(rXml)) {
+                // Uma contém a outra
+                similaridade = 0.95;
+            } else {
+                // Verifica se os primeiros caracteres batem
+                const minLen = Math.min(rXml.length, rApi.length);
+                let match = 0;
+                for (let i = 0; i < Math.min(15, minLen); i++) {
+                    if (rXml[i] === rApi[i]) match++;
+                }
+                similaridade = match / Math.max(rXml.length, rApi.length);
+            }
+            
+            // Se a similaridade for >= 90%, considera correto
+            if (similaridade >= 0.90) {
+                nota.status = 'CORRETO';
+                alterarEstiloLinha(nota.id_linha, 'CORRETO');
+            } else {
+                nota.status = 'DIVERGENTE';
+                alterarEstiloLinha(nota.id_linha, 'DIVERGENTE');
+            }
+            return; 
+        }
+
+        // --- Lógica de contingência antiga (pode manter o resto igual abaixo) ---
+
+        // --- Lógica de contingência antiga (caso as chaves venham nulas por algum motivo) ---
+        function normalizeText(s) {
+            if (!s) return '';
+            try {
+                return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 ]/gi, '').replace(/\s+/g, ' ').trim().toUpperCase();
+            } catch (e) {
+                return (s || '').toString().replace(/[^A-Z0-9 ]/gi, '').replace(/\s+/g, ' ').trim().toUpperCase();
+            }
+        }
+
+        if (!nota.api_rua || nota.api_rua.trim() === '') {
+            if (nota.xml_rua && nota.xml_rua.trim() !== '') {
+                nota.status = 'CORRETO';
+                nota.cep_unico = true;
+                alterarEstiloLinha(nota.id_linha, 'CORRETO');
+                return;
+            } else {
+                nota.status = 'DIVERGENTE';
+                nota.cep_unico = false;
+                alterarEstiloLinha(nota.id_linha, 'DIVERGENTE');
+                return;
+            }
+        } else {
+            nota.cep_unico = false;
+        }
+
+        let ruaXml = normalizeText(nota.rua || nota.xml_rua || '');
+        let ruaApi = normalizeText(nota.api_rua || '');
+
+        if (!ruaXml || !ruaApi) {
+            nota.status = 'DIVERGENTE';
+            alterarEstiloLinha(nota.id_linha, 'DIVERGENTE');
+            return;
+        }
+
+        if (ruaXml.includes(ruaApi) || ruaApi.includes(ruaXml) || ruaXml.substring(0, 10) === ruaApi.substring(0, 10)) {
+            nota.status = 'CORRETO';
+            alterarEstiloLinha(nota.id_linha, 'CORRETO');
+        } else {
+            nota.status = 'DIVERGENTE';
+            alterarEstiloLinha(nota.id_linha, 'DIVERGENTE');
+        }
+    }
+    function alterarEstiloLinha(id, status) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (nota) nota.status = status;
+
+        let row = document.getElementById(`row_${id}`);
+        if (row) {
+            row.className = ''; 
+            if (status === 'CORRETO') row.classList.add('linha-correta');
+            if (status === 'DIVERGENTE') row.classList.add('linha-divergente');
+            if (status === 'VALIDANDO') row.classList.add('linha-validando');
+        }
+    }
+
+    // 🎯 DISPARO ULTRA LOGÍSTICO: REESCREVE O XML E JOGA PRO FTP DO VIPP IMEDIATAMENTE
+    function gerarEtiquetaVipp(id) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!nota) return;
+
+        if (nota.status === "DIVERGENTE") {
+            alert("❌ Nota com divergência de endereço não pode ser enviada. Ajuste a rua/CEP antes de gerar.");
+            return;
+        }
+
+        // Altera o texto do botão provisoriamente para dar feedback ao operador
+        let btn = document.querySelector(`#row_${id} .btn-gerar`);
+        if (btn) { btn.innerText = "Enviando..."; btn.disabled = true; }
+
+        fetch('/transmitir-vipp-ftp/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nota)
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.sucesso) {
+                // Remove a nota da memória local para ela sumir da grid já processada!
+                LOCAL_NOTAS = LOCAL_NOTAS.filter(n => n.id_linha !== id);
+                renderizarTabela();
+                try { inputBip.focus(); } catch(e) {}
+            } else {
+                alert("❌ Erro ao enviar para o VIPP: " + res.erro);
+                if (btn) { btn.innerText = "Gerar"; btn.disabled = false; }
+                try { inputBip.focus(); } catch(e) {}
+            }
+        })
+        .catch(err => {
+            alert("❌ Erro de conexão com o servidor.");
+            if (btn) { btn.innerText = "Gerar"; btn.disabled = false; }
+            try { inputBip.focus(); } catch(e) {}
+        });
+    }
+
+    // 🚀 ENVIAR TODOS OS VÁLIDOS: Dispara múltiplas etiquetas de uma vez (apenas as em verde)
+    async function enviarTodosOsValidos() {
+        // Filtra apenas as notas com status CORRETO (verde)
+        const notasValidas = LOCAL_NOTAS.filter(n => n.status === 'CORRETO');
+
+        if (notasValidas.length === 0) {
+            alert("⚠️ Nenhuma nota VÁLIDA (verde) para enviar. Valide os endereços primeiro!");
+            return;
+        }
+
+        // Valida que todas as notas válidas têm dados completos e não estão em estado de validação
+        const notasIncompletas = notasValidas.filter(n => 
+            !n.cliente || n.cliente.trim() === '' ||
+            !n.numero || n.numero.trim() === '' ||
+            !n.cep || n.cep.trim() === '' ||
+            !n.rua || n.rua.trim() === '' ||
+            !n.bairro || n.bairro.trim() === '' ||
+            !n.cidade || n.cidade.trim() === '' ||
+            !n.uf || n.uf.trim() === ''
+        );
+
+        if (notasIncompletas.length > 0) {
+            alert("⚠️ Algumas notas válidas têm dados incompletos. Preenchaos campos obrigatórios antes de enviar.");
+            return;
+        }
+
+        // Verifica quantas têm status DIVERGENTE
+        const notasDivergentes = LOCAL_NOTAS.filter(n => n.status === 'DIVERGENTE').length;
+        const notasValidando = LOCAL_NOTAS.filter(n => n.status === 'VALIDANDO').length;
+        
+        let msg = `✅ Pronto para enviar ${notasValidas.length} nota(s) válida(s).`;
+        if (notasDivergentes > 0) {
+            msg += `\n⚠️ ${notasDivergentes} nota(s) com divergência será(ão) IGNORADA(s) (vermelho).`;
+        }
+        if (notasValidando > 0) {
+            msg += `\n⏳ ${notasValidando} nota(s) ainda estão sendo validadas (laranja).`;
+        }
+        msg += `\n\nDeseja continuar?`;
+
+        if (!confirm(msg)) return;
+
+        // Desabilita o botão enquanto processa
+        const btnEnviarTodos = document.querySelector('button[onclick="enviarTodosOsValidos()"]');
+        if (btnEnviarTodos) { btnEnviarTodos.disabled = true; btnEnviarTodos.innerText = "Enviando..."; }
+
+        let enviadas = 0;
+        let erros = 0;
+
+        // Envia cada nota válida em sequência
+        for (const nota of notasValidas) {
+            try {
+                const response = await fetch('/transmitir-vipp-ftp/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nota)
+                });
+                const res = await response.json();
+
+                if (res.sucesso) {
+                    // Remove a nota que foi enviada com sucesso
+                    LOCAL_NOTAS = LOCAL_NOTAS.filter(n => n.id_linha !== nota.id_linha);
+                    enviadas++;
+                } else {
+                    console.error(`Erro ao enviar nota ${nota.numero_nf}: ${res.erro}`);
+                    erros++;
+                }
+            } catch (err) {
+                console.error(`Erro de conexão ao enviar nota ${nota.numero_nf}:`, err);
+                erros++;
+            }
+        }
+
+        // Atualiza a tabela
+        renderizarTabela();
+
+        // Mostra resultado
+        let resultadoMsg = `✅ ${enviadas} nota(s) enviada(s) com sucesso!`;
+        if (erros > 0) {
+            resultadoMsg += `\n❌ ${erros} erro(s) ao enviar.`;
+        }
+        alert(resultadoMsg);
+
+        // Restaura o botão
+        if (btnEnviarTodos) { btnEnviarTodos.disabled = false; btnEnviarTodos.innerText = "📤 Enviar Todos Válidos"; }
+        
+        try { inputBip.focus(); } catch(e) {}
+    }
+
+    function clonarLinha(id) {
+        let notaOriginal = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!notaOriginal) return;
+
+        let qtd = parseInt(document.getElementById(`qtd_${id}`).value) || 1;
+        for (let i = 0; i < qtd; i++) {
+            let novoId = `${notaOriginal.chave}_clone_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+            let clone = JSON.parse(JSON.stringify(notaOriginal));
+            clone.id_linha = novoId;
+            clone.numero_nf = `${notaOriginal.numero_nf} (C)`;
+            
+            let idxOriginal = LOCAL_NOTAS.findIndex(n => n.id_linha === id);
+            LOCAL_NOTAS.splice(idxOriginal + 1, 0, clone);
+        }
+        renderizarTabela();
+    }
+
+    function removerLinha(id) {
+        const nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!nota) return;
+        if (!confirm('Confirma remoção desta nota da fila? Esta ação também pode apagar o XML.')) return;
+
+        const chave = nota.chave;
+        fetch('/remover-nota/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chave: chave, deletar_xml: true })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.sucesso) {
+                if (chave && !NOTAS_REMOVIDAS.includes(chave)) NOTAS_REMOVIDAS.push(chave);
+                LOCAL_NOTAS = LOCAL_NOTAS.filter(n => n.id_linha !== id);
+                renderizarTabela();
+            } else {
+                alert('Falha ao remover nota no servidor: ' + (res.erro || 'erro desconhecido'));
+            }
+            try { inputBip.focus(); } catch(e) {}
+        })
+        .catch(() => {
+            alert('Erro de conexão ao tentar remover a nota. Tente novamente.');
+            try { inputBip.focus(); } catch(e) {}
+        });
+    }
+
+    function mostrarDivergencia(id, event) {
+        const target = event.target;
+        if (['INPUT', 'BUTTON', 'SELECT', 'OPTION'].includes(target.tagName)) {
+            return;
+        }
+
+        const nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!nota || nota.status !== 'DIVERGENTE') return;
+
+        let mensagem = '⚠️ Divergência encontrada neste XML.';
+        if (nota.xml_rua) {
+            mensagem += `\nXML: ${nota.xml_rua}`;
+        }
+        if (nota.api_rua) {
+            mensagem += `\nCEP retorna: ${nota.api_rua}`;
+        }
+        if (nota.complemento) {
+            mensagem += `\nComplemento: ${nota.complemento}`;
+        }
+        alert(mensagem);
+    }
+
+    function abrirBuscaEndereco(id) {
+        const nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!nota) return;
+
+        document.getElementById('search_row_id').value = id;
+        document.getElementById('search_uf').value = nota.uf || '';
+        document.getElementById('search_cidade').value = nota.cidade || '';
+        document.getElementById('search_rua').value = nota.rua || '';
+        document.getElementById('search_results').innerHTML = '';
+        document.getElementById('search_feedback').innerText = 'Digite a rua e clique em buscar.';
+
+        // se houver UF preenchida, carrega a lista de cidades para ajudar a autocompletar
+        if (nota.uf) carregarCidadesUF(nota.uf);
+
+        const overlay = document.getElementById('search_modal');
+        overlay.style.display = 'flex';
+    }
+
+    function fecharBuscaEndereco() {
+        const overlay = document.getElementById('search_modal');
+        overlay.style.display = 'none';
+        try { inputBip.focus(); } catch(e) {}
+    }
+
+    function onUfChange(uf) {
+        uf = (uf || '').toString().trim().toUpperCase();
+        if (!uf) return;
+        carregarCidadesUF(uf);
+        const inputCidade = document.getElementById('search_cidade');
+        if (inputCidade) inputCidade.focus();
+    }
+
+    function carregarCidadesUF(uf) {
+        const datalist = document.getElementById('cities_list');
+        if (!datalist) return;
+        datalist.innerHTML = '';
+        // IBGE API para listar municípios por UF
+        fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`)
+            .then(r => r.json())
+            .then(lista => {
+                if (!Array.isArray(lista)) return;
+                lista.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.nome;
+                    datalist.appendChild(opt);
+                });
+            })
+            .catch(() => {
+                // falha silenciosa - datalist fica vazia
+            });
+    }
+
+    function buscarEnderecoPorRua() {
+        const id = document.getElementById('search_row_id').value;
+        const uf = document.getElementById('search_uf').value.trim().toUpperCase();
+        const cidade = document.getElementById('search_cidade').value.trim();
+        let rua = document.getElementById('search_rua').value.trim();
+        const feedback = document.getElementById('search_feedback');
+        const results = document.getElementById('search_results');
+        results.innerHTML = '';
+
+        if (!uf || !cidade || !rua) {
+            feedback.innerText = 'UF, cidade e rua são obrigatórios.';
+            return;
+        }
+
+        // 🎯 REMOVE TIPOS DE RUA: Extrai apenas o nome da rua sem "Avenida", "Rua", "Av", etc.
+        rua = rua.toUpperCase().trim();
+        
+        // Lista de palavras a remover (tipos de logradouro)
+        const tiposRua = [
+            'AVENIDA', 'AVENDA', 'AVEN', 'AVE', 'AV',
+            'RUA', 'R',
+            'TRAVESSA', 'TRAV', 'TRV',
+            'ALAMEDA', 'AL',
+            'PRAÇA', 'PÇA',
+            'LARGO', 'LG',
+            'RODOVIA', 'ROD',
+            'ESTRADA', 'ESTд',
+            'VIA', 'VIADUTO',
+            'PASSAGEM', 'PAS',
+            'CAMINHO', 'CAM',
+            'BECO', 'BEC',
+            'VIELA', 'VIA',
+            'PÁTIO', 'PAT',
+            'ESCADA', 'ESC',
+            'CONDOMÍNIO', 'COND',
+            'ENTRADA', 'ENT',
+            'PRÉDIO', 'PRÉ',
+            'QUADRA', 'QUAD',
+            'LOTE', 'LOT'
+        ];
+
+        // Separa a rua em palavras
+        let palavras = rua.split(/\s+/);
+        
+        // Remove tipos de rua do início e fim
+        palavras = palavras.filter(p => !tiposRua.includes(p));
+        
+        // Se ficou vazio, usa a rua original (contingência)
+        if (palavras.length === 0) {
+            palavras = rua.split(/\s+/);
+        }
+        
+        rua = palavras.join(' ').trim();
+
+        feedback.innerText = 'Buscando endereços...';
+        fetch(`/api-buscar-endereco/?uf=${encodeURIComponent(uf)}&cidade=${encodeURIComponent(cidade)}&rua=${encodeURIComponent(rua)}`)
+            .then(r => r.json())
+            .then(res => {
+                if (!res.sucesso) {
+                    feedback.innerText = res.erro || 'Nenhum resultado encontrado.';
+                    return;
+                }
+                if (!res.resultados || res.resultados.length === 0) {
+                    feedback.innerText = 'Nenhum resultado encontrado.';
+                    return;
+                }
+                feedback.innerText = `${res.resultados.length} resultados encontrados. Clique em um para preencher.`;
+                res.resultados.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'address-result';
+                    div.innerHTML = `<strong>${item.logradouro}</strong><br>${item.bairro} — ${item.cidade}/${item.uf}<br><small>${item.cep}</small>`;
+                    div.onclick = () => selecionarEndereco(id, item);
+                    results.appendChild(div);
+                });
+            })
+            .catch(() => {
+                feedback.innerText = 'Erro ao consultar o serviço de endereços.';
+            });
+    }
+
+    function selecionarEndereco(id, item) {
+        let nota = LOCAL_NOTAS.find(n => n.id_linha === id);
+        if (!nota) return;
+        
+        // 🔧 Remove tipo de logradouro de ambos os lados para comparação correta
+        const ruaSemTipo = removerTipoLogradouro(item.logradouro || '');
+        
+        // Aplica seleção e força revalidação imediata
+        nota.cep = item.cep.replace('-', '');
+        nota.rua = ruaSemTipo;
+        nota.bairro = item.bairro;
+        nota.cidade = item.cidade;
+        nota.uf = item.uf;
+
+        // 🎯 Gera as chaves de comparação REMOVENDO TIPO DE LOGRADOURO EM AMBAS
+        // Isso garante que a comparação funcione mesmo se um vem com "AV" e outro sem
+        nota.rua_comparacao = simplificarTextoJS(removerTipoLogradouro(nota.rua || nota.xml_rua || ''));
+        nota.api_rua = item.logradouro;
+        nota.api_rua_comparacao = simplificarTextoJS(removerTipoLogradouro(item.logradouro || ''));
+
+        // marca como validando enquanto revalida
+        alterarEstiloLinha(id, 'VALIDANDO');
+
+        const inputCep = document.getElementById(`cep_${id}`);
+        const inputRua = document.getElementById(`rua_${id}`);
+        const inputBairro = document.getElementById(`bairro_${id}`);
+        const inputCidade = document.getElementById(`ciduf_${id}`);
+        if (inputCep) inputCep.value = nota.cep;
+        if (inputRua) inputRua.value = nota.rua;
+        if (inputBairro) inputBairro.value = nota.bairro;
+        if (inputCidade) inputCidade.innerText = `${nota.cidade}/${nota.uf}`;
+
+        fecharBuscaEndereco();
+        // revalidar localmente com o logradouro retornado
+        revalidarEnderecoLocal(nota);
+        // atualiza UI para refletir resultado
+        renderizarTabela();
+    }
+
+    function preencherFormularioConfig() {
+        const config = CONFIG_INICIAL || {};
+        document.getElementById('ftp_host').value = config.ftp_host || '';
+        document.getElementById('pasta_rede').value = config.pasta_rede || '';
+
+        const ftp = config.ftp_credenciais || {};
+        const pac = ftp['PAC'] || {};
+        const sedex = ftp['Sedex Comum'] || {};
+        const sedex1210 = ftp['Sedex 12/10'] || {};
+
+        document.getElementById('ftp_pac_user').value = pac.user || '';
+        document.getElementById('ftp_pac_pass').value = pac.pass || '';
+        document.getElementById('ftp_sedex_user').value = sedex.user || '';
+        document.getElementById('ftp_sedex_pass').value = sedex.pass || '';
+        document.getElementById('ftp_1210_user').value = sedex1210.user || '';
+        document.getElementById('ftp_1210_pass').value = sedex1210.pass || '';
+    }
+
+    function copiarCaminho() {
+        const pathEl = document.getElementById('pasta_rede');
+        const display = document.getElementById('path_display');
+        const path = (pathEl && pathEl.value) ? pathEl.value : (display && display.innerText) ? display.innerText : '';
+        if (!path) { alert('Caminho vazio'); return; }
+        if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(path).then(() => {
+                // feedback visual curto
+                const btn = document.querySelector('.copy-btn');
+                if (btn) { const prev = btn.innerText; btn.innerText = '✅ Copiado'; setTimeout(() => btn.innerText = prev, 1400); }
+            }).catch(() => { alert('Não foi possível copiar automaticamente. Copie manualmente: ' + path); });
+        } else {
+            alert('API de clipboard não disponível. Copie manualmente: ' + path);
+        }
+    }
+
+    function mostrarDetalhesLinha(id) {
+        const nota = LOCAL_NOTAS.find(n => String(n.id_linha) === String(id));
+        if (!nota) return;
+        const content = document.getElementById('details_content');
+        const linhas = [
+            `<strong>Chave:</strong> ${nota.chave}`,
+            `<strong>NF:</strong> ${nota.numero_nf}`,
+            `<strong>Valor:</strong> ${nota.valor_total}`,
+            `<strong>Cliente:</strong> ${nota.cliente}`,
+            `<strong>CEP:</strong> ${nota.cep}`,
+            `<strong>Rua:</strong> ${nota.rua}`,
+            `<strong>Número:</strong> ${nota.numero}`,
+            `<strong>Bairro:</strong> ${nota.bairro}`,
+            `<strong>Complemento:</strong> ${nota.complemento || ''}`,
+            `<strong>Cidade/UF:</strong> ${nota.cidade}/${nota.uf}`,
+            `<strong>Serviço:</strong> ${nota.servico}`,
+            `<strong>Status:</strong> ${nota.status}`,
+            nota.api_rua ? `<strong>Logradouro API:</strong> ${nota.api_rua}` : '',
+            nota.xml_rua ? `<strong>Logradouro XML:</strong> ${nota.xml_rua}` : ''
+        ].filter(Boolean).join('<br>');
+        content.innerHTML = linhas;
+        document.getElementById('details_modal').style.display = 'flex';
+    }
+
+    function fecharDetalhes() {
+        document.getElementById('details_modal').style.display = 'none';
+    }
+
+    function toggleConfigPanel() {
+        const section = document.getElementById('config_section');
+        const button = document.getElementById('btn_toggle_config');
+        const isHidden = section.style.display === 'none' || section.style.display === '';
+        section.style.display = isHidden ? 'block' : 'none';
+        button.innerText = isHidden ? 'Fechar configurações' : 'Configurações';
+    }
+
+    function salvarConfiguracoes() {
+        const payload = {
+            ftp_host: document.getElementById('ftp_host').value.trim(),
+            pasta_rede: document.getElementById('pasta_rede').value.trim(),
+            ftp_credenciais: {
+                'PAC': {
+                    user: document.getElementById('ftp_pac_user').value.trim(),
+                    pass: document.getElementById('ftp_pac_pass').value.trim()
+                },
+                'Sedex Comum': {
+                    user: document.getElementById('ftp_sedex_user').value.trim(),
+                    pass: document.getElementById('ftp_sedex_pass').value.trim()
+                },
+                'Sedex 12/10': {
+                    user: document.getElementById('ftp_1210_user').value.trim(),
+                    pass: document.getElementById('ftp_1210_pass').value.trim()
+                }
+            }
+        };
+
+        fetch('/configuracoes/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(r => r.json())
+        .then(res => {
+            const feedback = document.getElementById('config_feedback');
+            if (res.sucesso) {
+                feedback.innerText = '✅ Configurações salvas com sucesso.';
+                document.getElementById('path_display').innerText = payload.pasta_rede;
+                setTimeout(() => feedback.innerText = 'Edite o host, as credenciais e o caminho do XML, depois salve.' , 4000);
+            } else {
+                feedback.innerText = '❌ Falha ao salvar: ' + (res.erro || 'erro desconhecido');
+            }
+        })
+        .catch(() => {
+            const feedback = document.getElementById('config_feedback');
+            feedback.innerText = '❌ Erro de conexão ao salvar as configurações.';
+        });
+    }
+
+    preencherFormularioConfig();
+    try { inputBip.focus(); } catch(e) {}
+
+    setInterval(atualizarPainel, 1000);
+</script>
+
+<div id="search_modal" class="modal-overlay" onclick="fecharBuscaEndereco()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <h3>Buscar endereço por rua</h3>
+        <div class="modal-row">
+            <label>UF
+                <select id="search_uf" class="modal-input" onchange="onUfChange(this.value)">
+                    <option value="">Selecione</option>
+                    <option value="AC">AC</option>
+                    <option value="AL">AL</option>
+                    <option value="AP">AP</option>
+                    <option value="AM">AM</option>
+                    <option value="BA">BA</option>
+                    <option value="CE">CE</option>
+                    <option value="DF">DF</option>
+                    <option value="ES">ES</option>
+                    <option value="GO">GO</option>
+                    <option value="MA">MA</option>
+                    <option value="MT">MT</option>
+                    <option value="MS">MS</option>
+                    <option value="MG">MG</option>
+                    <option value="PA">PA</option>
+                    <option value="PB">PB</option>
+                    <option value="PR">PR</option>
+                    <option value="PE">PE</option>
+                    <option value="PI">PI</option>
+                    <option value="RJ">RJ</option>
+                    <option value="RN">RN</option>
+                    <option value="RS">RS</option>
+                    <option value="RO">RO</option>
+                    <option value="RR">RR</option>
+                    <option value="SC">SC</option>
+                    <option value="SP">SP</option>
+                    <option value="SE">SE</option>
+                    <option value="TO">TO</option>
+                </select>
+            </label>
+            <label>Cidade
+                <input id="search_cidade" class="modal-input" placeholder="Cidade" list="cities_list">
+                <datalist id="cities_list"></datalist>
+            </label>
+            <label>Rua <span style="color: #ffb86c; font-size: 0.85rem;">(só nome)</span>
+                <input id="search_rua" class="modal-input" placeholder="Digite apenas o nome (ex: Copacabana)" title="Você pode digitar com ou sem 'Avenida', 'Rua', etc. O sistema irá remover automaticamente para buscar melhores resultados.">
+            </label>
+        </div>
+        <input type="hidden" id="search_row_id">
+        <div class="modal-actions">
+            <button class="modal-button" onclick="buscarEnderecoPorRua();" style="background: linear-gradient(180deg,var(--accent),#009a63); color:#fff;">Buscar</button>
+            <button class="modal-button close" onclick="fecharBuscaEndereco();">Fechar</button>
+        </div>
+        <div id="search_feedback" style="margin-bottom:12px;color:#c9d1d9; font-weight: 500;">💡 Digite apenas o nome da rua (sem "Avenida", "Rua", "Av", etc). O sistema remove automaticamente para mais resultados.</div>
+        <div id="search_results" style="max-height: 400px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+<div id="details_modal" class="modal-overlay" onclick="fecharDetalhes()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <h3>Detalhes da nota</h3>
+        <div id="details_content" style="font-size:0.95rem; line-height:1.6; color:#e9edf5;"></div>
+        <div class="modal-actions">
+            <button class="modal-button close" onclick="fecharDetalhes();">Fechar</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
